@@ -1,0 +1,3341 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Smart Eyeglass Virtual Try-On</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+
+            margin: 0;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background:
+                #f4f7fb;
+
+            color:
+                #172033;
+
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .top-header {
+
+            background:
+                white;
+
+            border-bottom:
+                1px solid #dce3ee;
+
+            padding:
+                20px 30px;
+
+            display:
+                flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                center;
+
+            position:
+                sticky;
+
+            top: 0;
+
+            z-index:
+                100;
+
+        }
+
+
+        .brand {
+
+            font-size:
+                25px;
+
+            font-weight:
+                800;
+
+            letter-spacing:
+                1px;
+
+        }
+
+
+        .subtitle {
+
+            margin-top:
+                5px;
+
+            color:
+                #68758a;
+
+            font-size:
+                14px;
+
+        }
+
+
+        .status-pill {
+
+            padding:
+                9px 15px;
+
+            border-radius:
+                25px;
+
+            background:
+                #fff4e5;
+
+            color:
+                #9a6700;
+
+            font-size:
+                13px;
+
+            font-weight:
+                700;
+
+        }
+
+
+        .status-pill.connected {
+
+            background:
+                #e8f8ef;
+
+            color:
+                #197343;
+
+        }
+
+
+        /* =====================================================
+           DASHBOARD
+           ===================================================== */
+
+        .dashboard {
+
+            max-width:
+                1400px;
+
+            margin:
+                25px auto;
+
+            padding:
+                0 20px;
+
+            display:
+                grid;
+
+            grid-template-columns:
+                minmax(0, 2fr)
+                minmax(300px, 1fr);
+
+            gap:
+                20px;
+
+        }
+
+
+        .camera-panel,
+        .analysis-panel {
+
+            background:
+                white;
+
+            border:
+                1px solid #dce3ee;
+
+            border-radius:
+                18px;
+
+            padding:
+                20px;
+
+            box-shadow:
+                0 8px 30px rgba(30,50,80,0.06);
+
+        }
+
+
+        .panel-title {
+
+            display:
+                flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                center;
+
+            margin-bottom:
+                15px;
+
+        }
+
+
+        .panel-title h2 {
+
+            margin:
+                0;
+
+            font-size:
+                20px;
+
+        }
+
+
+        .panel-title p {
+
+            margin:
+                5px 0 0;
+
+            color:
+                #718096;
+
+            font-size:
+                13px;
+
+        }
+
+
+        .live-dot {
+
+            background:
+                #ffecec;
+
+            color:
+                #c53030;
+
+            padding:
+                6px 11px;
+
+            border-radius:
+                20px;
+
+            font-size:
+                11px;
+
+            font-weight:
+                800;
+
+        }
+
+
+        /* =====================================================
+           CAMERA
+           ===================================================== */
+
+        .camera-container {
+
+            position:
+                relative;
+
+            width:
+                100%;
+
+            min-height:
+                430px;
+
+            background:
+                #07101f;
+
+            border-radius:
+                14px;
+
+            overflow:
+                hidden;
+
+        }
+
+
+        #liveCamera {
+
+            width:
+                100%;
+
+            height:
+                430px;
+
+            object-fit:
+                contain;
+
+            display:
+                block;
+
+            background:
+                #07101f;
+
+        }
+
+
+        .camera-loading {
+
+            position:
+                absolute;
+
+            inset:
+                0;
+
+            z-index:
+                3;
+
+            display:
+                flex;
+
+            flex-direction:
+                column;
+
+            justify-content:
+                center;
+
+            align-items:
+                center;
+
+            gap:
+                10px;
+
+            background:
+                #07101f;
+
+            color:
+                white;
+
+        }
+
+
+        .loader {
+
+            width:
+                40px;
+
+            height:
+                40px;
+
+            border:
+                4px solid #27364e;
+
+            border-top-color:
+                #4b7bec;
+
+            border-radius:
+                50%;
+
+            animation:
+                spin 1s linear infinite;
+
+        }
+
+
+        @keyframes spin {
+
+            to {
+                transform:
+                    rotate(360deg);
+            }
+
+        }
+
+
+        .camera-loading span {
+
+            color:
+                #8ea0bb;
+
+            font-size:
+                13px;
+
+        }
+
+
+        .capture-button {
+
+            width:
+                100%;
+
+            margin-top:
+                15px;
+
+            border:
+                none;
+
+            border-radius:
+                12px;
+
+            padding:
+                14px;
+
+            background:
+                #315dcc;
+
+            color:
+                white;
+
+            font-size:
+                16px;
+
+            font-weight:
+                700;
+
+            cursor:
+                pointer;
+
+        }
+
+
+        .capture-button:hover {
+
+            background:
+                #244cae;
+
+        }
+
+
+        .capture-button:disabled {
+
+            opacity:
+                0.65;
+
+            cursor:
+                wait;
+
+        }
+
+
+        /* =====================================================
+           ANALYSIS
+           ===================================================== */
+
+        .analysis-status {
+
+            display:
+                flex;
+
+            align-items:
+                center;
+
+            gap:
+                9px;
+
+            padding:
+                13px;
+
+            background:
+                #f5f8fc;
+
+            border-radius:
+                10px;
+
+            margin-bottom:
+                15px;
+
+            font-size:
+                13px;
+
+            color:
+                #667085;
+
+        }
+
+
+        .indicator {
+
+            width:
+                9px;
+
+            height:
+                9px;
+
+            border-radius:
+                50%;
+
+            background:
+                #c5ceda;
+
+        }
+
+
+        .indicator.active {
+
+            background:
+                #21a366;
+
+        }
+
+
+        .analysis-card {
+
+            border:
+                1px solid #e1e7f0;
+
+            border-radius:
+                12px;
+
+            padding:
+                18px;
+
+            margin-bottom:
+                12px;
+
+        }
+
+
+        .analysis-card span {
+
+            display:
+                block;
+
+            color:
+                #78869b;
+
+            font-size:
+                11px;
+
+            font-weight:
+                800;
+
+            letter-spacing:
+                1px;
+
+        }
+
+
+        .analysis-card strong {
+
+            display:
+                block;
+
+            margin-top:
+                8px;
+
+            font-size:
+                23px;
+
+            color:
+                #1e3f96;
+
+        }
+
+
+        .auto-info {
+
+            margin-top:
+                15px;
+
+            background:
+                #f1f6ff;
+
+            border-radius:
+                12px;
+
+            padding:
+                15px;
+
+            color:
+                #45566f;
+
+            font-size:
+                13px;
+
+            line-height:
+                2;
+
+        }
+
+
+        /* =====================================================
+           TRY ON
+           ===================================================== */
+
+        .tryon-section {
+
+            max-width:
+                1400px;
+
+            margin:
+                25px auto 60px;
+
+            padding:
+                25px 20px;
+
+            background:
+                white;
+
+            border:
+                1px solid #dce3ee;
+
+            border-radius:
+                18px;
+
+            box-shadow:
+                0 8px 30px rgba(30,50,80,0.06);
+
+        }
+
+
+        .section-heading {
+
+            display:
+                flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                center;
+
+            margin-bottom:
+                18px;
+
+        }
+
+
+        .section-heading h2 {
+
+            margin:
+                0;
+
+            font-size:
+                23px;
+
+        }
+
+
+        .section-heading p {
+
+            margin:
+                5px 0 0;
+
+            color:
+                #718096;
+
+            font-size:
+                13px;
+
+        }
+
+
+        .reset-button {
+
+            border:
+                1px solid #ccd5e3;
+
+            background:
+                white;
+
+            padding:
+                9px 16px;
+
+            border-radius:
+                9px;
+
+            cursor:
+                pointer;
+
+            font-weight:
+                600;
+
+        }
+
+
+        /* =====================================================
+           IMPORTANT:
+           FACE + CONTROLS SIDE BY SIDE
+           ===================================================== */
+
+        .tryon-layout {
+
+            display:
+                grid;
+
+            grid-template-columns:
+                minmax(0, 1.8fr)
+                minmax(300px, 0.8fr);
+
+            gap:
+                20px;
+
+            align-items:
+                start;
+
+        }
+
+
+        /* =====================================================
+           TRY ON CANVAS
+           ===================================================== */
+
+        .tryon-canvas {
+
+            position:
+                relative;
+
+            width:
+                100%;
+
+            height:
+                600px;
+
+            background:
+                #edf2f7;
+
+            border:
+                1px solid #d8e0eb;
+
+            border-radius:
+                15px;
+
+            overflow:
+                hidden;
+
+            touch-action:
+                none;
+
+        }
+
+
+        .captured-photo {
+
+            position:
+                absolute;
+
+            left:
+                0;
+
+            top:
+                0;
+
+            width:
+                100%;
+
+            height:
+                100%;
+
+            object-fit:
+                contain;
+
+            z-index:
+                1;
+
+        }
+
+
+        .tryon-message {
+
+            position:
+                absolute;
+
+            inset:
+                0;
+
+            display:
+                flex;
+
+            flex-direction:
+                column;
+
+            justify-content:
+                center;
+
+            align-items:
+                center;
+
+            text-align:
+                center;
+
+            padding:
+                30px;
+
+            z-index:
+                2;
+
+        }
+
+
+        .big-camera {
+
+            font-size:
+                45px;
+
+        }
+
+
+        .tryon-message h3 {
+
+            margin:
+                12px 0 5px;
+
+        }
+
+
+        .tryon-message p {
+
+            color:
+                #718096;
+
+            max-width:
+                400px;
+
+            line-height:
+                1.5;
+
+        }
+
+
+        /* =====================================================
+           GLASSES
+           ===================================================== */
+
+        .glasses {
+
+            position:
+                absolute;
+
+            z-index:
+                5;
+
+            overflow:
+                visible;
+
+            transform-origin:
+                center center;
+
+            cursor:
+                grab;
+
+            touch-action:
+                none;
+
+        }
+
+
+        .glasses:active {
+
+            cursor:
+                grabbing;
+
+        }
+
+
+        /* =====================================================
+           DRAG HINT
+           ===================================================== */
+
+        .drag-hint {
+
+            position:
+                absolute;
+
+            z-index:
+                10;
+
+            left:
+                50%;
+
+            bottom:
+                18px;
+
+            transform:
+                translateX(-50%);
+
+            padding:
+                8px 14px;
+
+            background:
+                rgba(20,30,45,0.85);
+
+            color:
+                white;
+
+            border-radius:
+                20px;
+
+            font-size:
+                12px;
+
+            pointer-events:
+                none;
+
+        }
+
+
+        /* =====================================================
+           CONTROL PANEL
+           ===================================================== */
+
+        .controls-panel {
+
+            position:
+                sticky;
+
+            top:
+                95px;
+
+            background:
+                #f8fafc;
+
+            border:
+                1px solid #dce3ee;
+
+            border-radius:
+                15px;
+
+            padding:
+                18px;
+
+        }
+
+
+        .control-section {
+
+            margin-bottom:
+                22px;
+
+        }
+
+
+        .control-section:last-child {
+
+            margin-bottom:
+                0;
+
+        }
+
+
+        .control-section h3 {
+
+            margin:
+                0 0 12px;
+
+            font-size:
+                15px;
+
+            color:
+                #334155;
+
+        }
+
+
+        /* =====================================================
+           FRAME BUTTONS
+           ===================================================== */
+
+        .frame-grid {
+
+            display:
+                grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            gap:
+                9px;
+
+        }
+
+
+        .frame-button {
+
+            min-height:
+                78px;
+
+            border:
+                1px solid #d5deea;
+
+            background:
+                white;
+
+            border-radius:
+                10px;
+
+            cursor:
+                pointer;
+
+            color:
+                #506078;
+
+            font-size:
+                12px;
+
+            display:
+                flex;
+
+            flex-direction:
+                column;
+
+            justify-content:
+                center;
+
+            align-items:
+                center;
+
+            gap:
+                8px;
+
+        }
+
+
+        .frame-button:hover {
+
+            border-color:
+                #4265c7;
+
+        }
+
+
+        .frame-button.selected {
+
+            border:
+                2px solid #1f4db8;
+
+            background:
+                #edf3ff;
+
+            color:
+                #1f4db8;
+
+            font-weight:
+                700;
+
+        }
+
+
+        /* Mini frame previews */
+
+        .mini-frame {
+
+            width:
+                38px;
+
+            height:
+                18px;
+
+            display:
+                block;
+
+            position:
+                relative;
+
+        }
+
+
+        .mini-frame::before,
+        .mini-frame::after {
+
+            content:
+                "";
+
+            position:
+                absolute;
+
+            width:
+                14px;
+
+            height:
+                13px;
+
+            border:
+                2px solid currentColor;
+
+            top:
+                2px;
+
+        }
+
+
+        .mini-frame::before {
+
+            left:
+                1px;
+
+        }
+
+
+        .mini-frame::after {
+
+            right:
+                1px;
+
+        }
+
+
+        .mini-frame.rectangle::before,
+        .mini-frame.rectangle::after {
+
+            border-radius:
+                2px;
+
+        }
+
+
+        .mini-frame.round::before,
+        .mini-frame.round::after {
+
+            border-radius:
+                50%;
+
+        }
+
+
+        .mini-frame.oval::before,
+        .mini-frame.oval::after {
+
+            width:
+                17px;
+
+            height:
+                11px;
+
+            border-radius:
+                50%;
+
+        }
+
+
+        .mini-frame.aviator::before,
+        .mini-frame.aviator::after {
+
+            border-radius:
+                5px 5px 10px 10px;
+
+        }
+
+
+        .mini-frame.wayfarer::before,
+        .mini-frame.wayfarer::after {
+
+            border-radius:
+                3px 3px 7px 7px;
+
+        }
+
+
+        .mini-frame.cateye::before,
+        .mini-frame.cateye::after {
+
+            border-radius:
+                2px 2px 9px 2px;
+
+        }
+
+
+        /* =====================================================
+           COLORS
+           ===================================================== */
+
+        .color-options {
+
+            display:
+                flex;
+
+            gap:
+                9px;
+
+            flex-wrap:
+                wrap;
+
+        }
+
+
+        .color {
+
+            width:
+                32px;
+
+            height:
+                32px;
+
+            border-radius:
+                50%;
+
+            border:
+                3px solid white;
+
+            outline:
+                1px solid #ccd5e2;
+
+            cursor:
+                pointer;
+
+        }
+
+
+        .color.active {
+
+            outline:
+                3px solid #315dcc;
+
+        }
+
+
+        .black {
+
+            background:
+                #171717;
+
+        }
+
+
+        .brown {
+
+            background:
+                #4b2e20;
+
+        }
+
+
+        .silver {
+
+            background:
+                #a9adb3;
+
+        }
+
+
+        .gold {
+
+            background:
+                #c59b42;
+
+        }
+
+
+        .blue {
+
+            background:
+                #243d68;
+
+        }
+
+
+        .red {
+
+            background:
+                #8c2929;
+
+        }
+
+
+        /* =====================================================
+           SLIDERS
+           ===================================================== */
+
+        .slider-control {
+
+            margin-bottom:
+                20px;
+
+        }
+
+
+        .slider-label {
+
+            display:
+                flex;
+
+            justify-content:
+                space-between;
+
+            margin-bottom:
+                8px;
+
+            font-size:
+                13px;
+
+        }
+
+
+        .slider-label b {
+
+            color:
+                #1f4db8;
+
+        }
+
+
+        input[type="range"] {
+
+            width:
+                100%;
+
+            cursor:
+                pointer;
+
+        }
+
+
+        .slider-note {
+
+            color:
+                #718096;
+
+            font-size:
+                11px;
+
+            margin-top:
+                6px;
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 950px) {
+
+            .dashboard {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+
+            .tryon-layout {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+
+            .controls-panel {
+
+                position:
+                    relative;
+
+                top:
+                    auto;
+
+            }
+
+
+            .tryon-canvas {
+
+                height:
+                    520px;
+
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            .top-header {
+
+                padding:
+                    15px;
+
+            }
+
+
+            .brand {
+
+                font-size:
+                    20px;
+
+            }
+
+
+            .dashboard {
+
+                padding:
+                    0 10px;
+
+            }
+
+
+            .tryon-section {
+
+                padding:
+                    15px 10px;
+
+            }
+
+
+            .tryon-canvas {
+
+                height:
+                    430px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+
+<header class="top-header">
+
+    <div>
+
+        <div class="brand">
+            AI SMART EYEGLASS
+        </div>
+
+        <div class="subtitle">
+            Face Shape Detection & Virtual Try-On
+        </div>
+
+    </div>
+
+
+    <div id="cameraStatus"
+         class="status-pill">
+
+        ● Connecting
+
+    </div>
+
+</header>
+
+
+
+<!-- =========================================================
+     CAMERA + AI
+     ========================================================= -->
+
+<main class="dashboard">
+
+
+    <!-- CAMERA -->
+
+    <section class="camera-panel">
+
+        <div class="panel-title">
+
+            <div>
+
+                <h2>
+                    Live Camera
+                </h2>
+
+                <p>
+                    ESP32-CAM Preview
+                </p>
+
+            </div>
+
+            <span class="live-dot">
+                LIVE
+            </span>
+
+        </div>
+
+
+        <div class="camera-container">
+
+            <div id="cameraLoading"
+                 class="camera-loading">
+
+                <div class="loader"></div>
+
+                <b id="cameraLoadingTitle">
+                    Connecting to ESP32-CAM
+                </b>
+
+                <span id="cameraLoadingText">
+                    Waiting for camera stream...
+                </span>
+
+            </div>
+
+
+            <img id="liveCamera"
+                 src="{{ url_for('video') }}"
+                 alt="ESP32-CAM Live Stream"
+                 onload="cameraStreamLoaded()"
+                 onerror="cameraStreamError()">
+
+        </div>
+
+
+        <button id="captureButton"
+                class="capture-button"
+                onclick="capturePhoto()">
+
+            📷 Capture & Analyze
+
+        </button>
+
+    </section>
+
+
+
+    <!-- AI ANALYSIS -->
+
+    <aside class="analysis-panel">
+
+        <div class="panel-title">
+
+            <div>
+
+                <h2>
+                    AI Analysis
+                </h2>
+
+                <p>
+                    Facial feature analysis
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="analysis-status">
+
+            <span id="faceIndicator"
+                  class="indicator">
+            </span>
+
+            <span id="faceStatus">
+                Waiting for analysis
+            </span>
+
+        </div>
+
+
+        <div class="analysis-card">
+
+            <span>
+                DETECTED FACE SHAPE
+            </span>
+
+            <strong id="faceShape">
+                —
+            </strong>
+
+        </div>
+
+
+        <div class="analysis-card">
+
+            <span>
+                RECOMMENDED FRAME
+            </span>
+
+            <strong id="recommended">
+                —
+            </strong>
+
+        </div>
+
+
+        <div class="auto-info">
+
+            <div>✓ Automatic eye alignment</div>
+
+            <div>✓ AI-based face analysis</div>
+
+            <div>✓ Virtual frame preview</div>
+
+            <div>✓ Drag frame with mouse</div>
+
+        </div>
+
+    </aside>
+
+</main>
+
+
+
+<!-- =========================================================
+     VIRTUAL TRY ON
+     ========================================================= -->
+
+<section class="tryon-section">
+
+    <div class="section-heading">
+
+        <div>
+
+            <h2>
+                Virtual Try-On
+            </h2>
+
+            <p>
+                Captured face and controls are shown together.
+            </p>
+
+        </div>
+
+
+        <button class="reset-button"
+                onclick="resetGlasses()">
+
+            Reset
+
+        </button>
+
+    </div>
+
+
+
+    <!-- FACE + CONTROLS SIDE BY SIDE -->
+
+    <div class="tryon-layout">
+
+
+        <!-- =================================================
+             FACE
+             ================================================= -->
+
+        <div id="tryOnCanvas"
+             class="tryon-canvas">
+
+
+            <div id="tryOnMessage"
+                 class="tryon-message">
+
+                <div class="big-camera">
+                    📷
+                </div>
+
+                <h3>
+                    Capture a photo to begin
+                </h3>
+
+                <p>
+                    Your recommended glasses will
+                    automatically appear on your eyes.
+                </p>
+
+            </div>
+
+
+            <img id="capturedPhoto"
+                 class="captured-photo"
+                 alt="Captured Face"
+                 style="display:none;">
+
+
+
+            <!-- =================================================
+                 GLASSES SVG
+                 ================================================= -->
+
+            <svg id="glasses"
+                 class="glasses"
+                 viewBox="0 0 600 240"
+                 preserveAspectRatio="none"
+                 style="display:none;">
+
+
+                <g id="frameGraphic">
+
+
+                    <!-- =========================================
+                         LEFT LENS
+                         ========================================= -->
+
+                    <ellipse id="leftLens"
+                             cx="170"
+                             cy="120"
+                             rx="70"
+                             ry="55"
+                             fill="rgba(255,255,255,0.04)"
+                             stroke="#171717"
+                             stroke-width="10">
+
+
+                    </ellipse>
+
+
+                    <!-- =========================================
+                         RIGHT LENS
+                         ========================================= -->
+
+                    <ellipse id="rightLens"
+                             cx="430"
+                             cy="120"
+                             rx="70"
+                             ry="55"
+                             fill="rgba(255,255,255,0.04)"
+                             stroke="#171717"
+                             stroke-width="10">
+
+                    </ellipse>
+
+
+                    <!-- BRIDGE -->
+
+                    <path id="bridge"
+                          d="M240 120
+                             C265 105 335 105 360 120"
+                          fill="none"
+                          stroke="#171717"
+                          stroke-width="10"
+                          stroke-linecap="round">
+
+
+                    </path>
+
+
+                    <!-- LEFT TEMPLE -->
+
+                    <path class="temple"
+                          d="M100 105
+                             L15 65"
+                          fill="none"
+                          stroke="#171717"
+                          stroke-width="10"
+                          stroke-linecap="round">
+
+
+                    </path>
+
+
+                    <!-- RIGHT TEMPLE -->
+
+                    <path class="temple"
+                          d="M500 105
+                             L585 65"
+                          fill="none"
+                          stroke="#171717"
+                          stroke-width="10"
+                          stroke-linecap="round">
+
+
+                    </path>
+
+
+                    <!-- REFLECTION -->
+
+                    <path class="reflection"
+                          d="M120 90
+                             Q155 65 190 78"
+                          fill="none"
+                          stroke="rgba(255,255,255,0.45)"
+                          stroke-width="5"
+                          stroke-linecap="round">
+
+
+                    </path>
+
+
+                    <path class="reflection"
+                          d="M410 78
+                             Q445 65 480 90"
+                          fill="none"
+                          stroke="rgba(255,255,255,0.45)"
+                          stroke-width="5"
+                          stroke-linecap="round">
+
+
+                    </path>
+
+                </g>
+
+            </svg>
+
+
+            <div id="dragHint"
+                 class="drag-hint"
+                 style="display:none;">
+
+                Drag glasses to adjust
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             CONTROLS
+             ================================================= -->
+
+        <div class="controls-panel">
+
+
+            <!-- FRAME STYLE -->
+
+            <div class="control-section">
+
+                <h3>
+                    FRAME STYLE
+                </h3>
+
+
+                <div class="frame-grid">
+
+
+                    <button class="frame-button"
+                            data-frame="Rectangle"
+                            onclick="selectFrame('Rectangle')">
+
+                        <span class="mini-frame rectangle"></span>
+
+                        Rectangle
+
+                    </button>
+
+
+                    <button class="frame-button"
+                            data-frame="Round"
+                            onclick="selectFrame('Round')">
+
+                        <span class="mini-frame round"></span>
+
+                        Round
+
+                    </button>
+
+
+                    <button class="frame-button"
+                            data-frame="Oval"
+                            onclick="selectFrame('Oval')">
+
+                        <span class="mini-frame oval"></span>
+
+                        Oval
+
+                    </button>
+
+
+                    <button class="frame-button"
+                            data-frame="Aviator"
+                            onclick="selectFrame('Aviator')">
+
+                        <span class="mini-frame aviator"></span>
+
+                        Aviator
+
+                    </button>
+
+
+                    <button class="frame-button"
+                            data-frame="Wayfarer"
+                            onclick="selectFrame('Wayfarer')">
+
+                        <span class="mini-frame wayfarer"></span>
+
+                        Wayfarer
+
+                    </button>
+
+
+                    <button class="frame-button"
+                            data-frame="Cat-Eye"
+                            onclick="selectFrame('Cat-Eye')">
+
+                        <span class="mini-frame cateye"></span>
+
+                        Cat-Eye
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- COLOR -->
+
+            <div class="control-section">
+
+                <h3>
+                    FRAME COLOR
+                </h3>
+
+
+                <div class="color-options">
+
+                    <button class="color black active"
+                            onclick="setColor('#171717',this)">
+                    </button>
+
+                    <button class="color brown"
+                            onclick="setColor('#4b2e20',this)">
+                    </button>
+
+                    <button class="color silver"
+                            onclick="setColor('#a9adb3',this)">
+                    </button>
+
+                    <button class="color gold"
+                            onclick="setColor('#c59b42',this)">
+                    </button>
+
+                    <button class="color blue"
+                            onclick="setColor('#243d68',this)">
+                    </button>
+
+                    <button class="color red"
+                            onclick="setColor('#8c2929',this)">
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- SIZE -->
+
+            <div class="control-section">
+
+                <h3>
+                    GLASSES SIZE
+                </h3>
+
+
+                <div class="slider-control">
+
+                    <div class="slider-label">
+
+                        <span>
+                            Size
+                        </span>
+
+                        <b id="sizeValue">
+                            75%
+                        </b>
+
+                    </div>
+
+
+                    <input id="sizeSlider"
+                           type="range"
+                           min="40"
+                           max="120"
+                           value="75"
+                           oninput="updateGlasses()">
+
+
+                    <div class="slider-note">
+
+                        Make the frame smaller or larger
+                        while viewing your face.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ROTATION -->
+
+            <div class="control-section">
+
+                <h3>
+                    GLASSES ROTATION
+                </h3>
+
+
+                <div class="slider-control">
+
+                    <div class="slider-label">
+
+                        <span>
+                            Rotation
+                        </span>
+
+                        <b id="rotationValue">
+                            0°
+                        </b>
+
+                    </div>
+
+
+                    <input id="rotationSlider"
+                           type="range"
+                           min="-180"
+                           max="180"
+                           value="0"
+                           oninput="updateGlasses()">
+
+                    <div class="slider-note">
+
+                        Rotate the frame to match
+                        your face angle.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<script>
+
+
+/* ============================================================
+   VARIABLES
+   ============================================================ */
+
+let selectedFrame = "Rectangle";
+
+let frameColor = "#171717";
+
+let eyeX = 0.5;
+let eyeY = 0.5;
+
+let eyeDistance = 0.20;
+
+let eyeAngle = 0;
+
+let manualX = 0;
+let manualY = 0;
+
+let dragging = false;
+
+let dragStartX = 0;
+let dragStartY = 0;
+
+let originalX = 0;
+let originalY = 0;
+
+let photoCaptured = false;
+
+
+
+/* ============================================================
+   CAMERA
+   ============================================================ */
+
+function cameraStreamLoaded() {
+
+    const loading =
+        document.getElementById("cameraLoading");
+
+    const status =
+        document.getElementById("cameraStatus");
+
+    if (loading) {
+
+        loading.style.display = "none";
+
+    }
+
+    if (status) {
+
+        status.textContent =
+            "● Camera Connected";
+
+        status.classList.add("connected");
+
+    }
+
+}
+
+
+function cameraStreamError() {
+
+    const loading =
+        document.getElementById("cameraLoading");
+
+    const title =
+        document.getElementById("cameraLoadingTitle");
+
+    const text =
+        document.getElementById("cameraLoadingText");
+
+    if (loading) {
+
+        loading.style.display = "flex";
+
+    }
+
+    if (title) {
+
+        title.textContent =
+            "Camera Connection Error";
+
+    }
+
+    if (text) {
+
+        text.textContent =
+            "Waiting for ESP32-CAM stream...";
+
+    }
+
+}
+
+
+
+/* ============================================================
+   CAPTURE
+   ============================================================ */
+
+async function capturePhoto() {
+
+    const button =
+        document.getElementById("captureButton");
+
+    button.disabled = true;
+
+    button.innerHTML =
+        "⏳ Analyzing...";
+
+
+    try {
+
+        const response =
+            await fetch("/capture", {
+
+                method: "POST"
+
+            });
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Capture request failed: HTTP "
+                + response.status
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            alert(
+                data.message ||
+                "Face not detected."
+            );
+
+            return;
+
+        }
+
+
+        /* AI VALUES */
+
+        eyeX =
+            Number(data.eye_x);
+
+        eyeY =
+            Number(data.eye_y);
+
+        eyeDistance =
+            Number(data.eye_distance);
+
+        eyeAngle =
+            Number(data.eye_angle);
+
+
+        photoCaptured = true;
+
+
+        /* SHOW PHOTO */
+
+        const photo =
+            document.getElementById("capturedPhoto");
+
+        photo.src =
+            "/captured?t=" + Date.now();
+
+        photo.style.display = "block";
+
+
+        /* HIDE MESSAGE */
+
+        document.getElementById(
+            "tryOnMessage"
+        ).style.display = "none";
+
+
+        /* SHOW GLASSES */
+
+        const glasses =
+            document.getElementById("glasses");
+
+        glasses.style.display = "block";
+
+
+        document.getElementById(
+            "dragHint"
+        ).style.display = "block";
+
+
+        /* AI */
+
+        updateAnalysis(data);
+
+
+        /* RESET POSITION */
+
+        manualX = 0;
+        manualY = 0;
+
+
+        updateGlasses();
+
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Unable to analyze image.\n\n"
+            + error.message
+        );
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.innerHTML =
+            "📷 Capture & Analyze";
+
+    }
+
+}
+
+
+
+/* ============================================================
+   AI ANALYSIS
+   ============================================================ */
+
+function updateAnalysis(data) {
+
+    document.getElementById(
+        "faceShape"
+    ).textContent =
+        data.face_shape || "Unknown";
+
+
+    document.getElementById(
+        "recommended"
+    ).textContent =
+        data.recommended || "Rectangle";
+
+
+    document.getElementById(
+        "faceStatus"
+    ).textContent =
+        "Face detected successfully";
+
+
+    document.getElementById(
+        "faceIndicator"
+    ).classList.add("active");
+
+
+    selectFrame(
+        convertRecommendationToFrame(
+            data.recommended
+        )
+    );
+
+}
+
+
+
+/* ============================================================
+   RECOMMENDATION CONVERSION
+   ============================================================ */
+
+function convertRecommendationToFrame(value) {
+
+    if (!value) {
+
+        return "Rectangle";
+
+    }
+
+
+    const text =
+        String(value).toLowerCase();
+
+
+    if (text.includes("cat")) {
+
+        return "Cat-Eye";
+
+    }
+
+
+    if (text.includes("aviator")) {
+
+        return "Aviator";
+
+    }
+
+
+    if (text.includes("wayfarer")) {
+
+        return "Wayfarer";
+
+    }
+
+
+    if (text.includes("round")) {
+
+        return "Round";
+
+    }
+
+
+    if (text.includes("oval")) {
+
+        return "Oval";
+
+    }
+
+
+    if (text.includes("rectangle")) {
+
+        return "Rectangle";
+
+    }
+
+
+    return "Rectangle";
+
+}
+
+
+
+/* ============================================================
+   FRAME SELECTION
+   ============================================================ */
+
+function selectFrame(frame) {
+
+    const valid = [
+
+        "Rectangle",
+        "Round",
+        "Oval",
+        "Aviator",
+        "Wayfarer",
+        "Cat-Eye"
+
+    ];
+
+
+    if (!valid.includes(frame)) {
+
+        frame = "Rectangle";
+
+    }
+
+
+    selectedFrame = frame;
+
+
+    document
+        .querySelectorAll(".frame-button")
+        .forEach(button => {
+
+            button.classList.toggle(
+
+                "selected",
+
+                button.dataset.frame === frame
+
+            );
+
+        });
+
+
+    applyFrameShape();
+
+}
+
+
+
+/* ============================================================
+   SVG SHAPE CREATION
+   ============================================================ */
+
+function createSVGElement(type, attributes) {
+
+    const element =
+        document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            type
+        );
+
+
+    Object.keys(attributes).forEach(key => {
+
+        element.setAttribute(
+            key,
+            attributes[key]
+        );
+
+    });
+
+
+    return element;
+
+}
+
+
+
+/* ============================================================
+   APPLY DIFFERENT REAL FRAME SHAPES
+   ============================================================ */
+
+function applyFrameShape() {
+
+    const graphic =
+        document.getElementById("frameGraphic");
+
+    const left =
+        document.getElementById("leftLens");
+
+    const right =
+        document.getElementById("rightLens");
+
+
+    if (!graphic || !left || !right) {
+
+        return;
+
+    }
+
+
+    /*
+       Remove old lens geometry.
+    */
+
+    left.style.display = "none";
+    right.style.display = "none";
+
+
+    /*
+       Remove previously created shapes.
+    */
+
+    graphic
+        .querySelectorAll(".dynamic-lens")
+        .forEach(el => el.remove());
+
+
+    let leftShape;
+    let rightShape;
+
+
+    /* ========================================================
+       RECTANGLE
+       ======================================================== */
+
+    if (selectedFrame === "Rectangle") {
+
+        leftShape =
+            createSVGElement(
+                "rect",
+                {
+                    class: "dynamic-lens",
+                    x: "88",
+                    y: "62",
+                    width: "165",
+                    height: "116",
+                    rx: "15",
+                    fill: "rgba(255,255,255,0.04)",
+                    stroke: frameColor,
+                    "stroke-width": "11"
+                }
+            );
+
+
+        rightShape =
+            createSVGElement(
+                "rect",
+                {
+                    class: "dynamic-lens",
+                    x: "347",
+                    y: "62",
+                    width: "165",
+                    height: "116",
+                    rx: "15",
+                    fill: "rgba(255,255,255,0.04)",
+                    stroke: frameColor,
+                    "stroke-width": "11"
+                }
+            );
+
+    }
+
+
+    /* ========================================================
+       ROUND
+       ======================================================== */
+
+    else if (selectedFrame === "Round") {
+
+        leftShape =
+            createSVGElement(
+                "circle",
+                {
+                    class: "dynamic-lens",
+                    cx: "170",
+                    cy: "120",
+                    r: "58",
+                    fill: "rgba(255,255,255,0.04)",
+                    stroke: frameColor,
+                    "stroke-width": "11"
+                }
+            );
+
+
+        rightShape =
+            createSVGElement(
+                "circle",
+                {
+                    class: "dynamic-lens",
+                    cx: "430",
+                    cy: "120",
+                    r: "58",
+                    fill: "rgba(255,255,255,0.04)",
+                    stroke: frameColor,
+                    "stroke-width": "11"
+                }
+            );
+
+    }
+
+
+    /* ========================================================
+       OVAL
+       ======================================================== */
+
+    else if (selectedFrame === "Oval") {
+
+        leftShape =
+            createSVGElement(
+                "ellipse",
+                {
+                    class: "dynamic-lens",
+                    cx: "170",
+                    cy: "120",
+                    rx: "82",
+                    ry: "52",
+                    fill: "rgba(255,255,255,0.04)",
+                    stroke: frameColor,
+                    "stroke-width": "11"
+                }
+            );
+
+
+        rightShape =
+            createSVGElement(
+                "ellipse",
+                {
+                    class: "dynamic-lens",
+                    cx: "430",
+                    cy: "120",
+                    rx: "82",
+                    ry: "52",
+                    fill: "rgba(255,255,255,0.04)",
+                    stroke: frameColor,
+                    "stroke-width": "11"
+                }
+            );
+
+    }
+
+
+    /* ========================================================
+       AVIATOR
+       ======================================================== */
+
+    else if (selectedFrame === "Aviator") {
+
+        leftShape =
+            createSVGElement(
+                "path",
+                {
+                    class: "dynamic-lens",
+                    d:
+                        "M88 62 " +
+                        "L252 62 " +
+                        "L242 150 " +
+                        "Q170 205 98 150 Z",
+
+                    fill: "rgba(255,255,255,0.04)",
+
+                    stroke: frameColor,
+
+                    "stroke-width": "11",
+
+                    "stroke-linejoin": "round"
+
+                }
+            );
+
+
+        rightShape =
+            createSVGElement(
+                "path",
+                {
+                    class: "dynamic-lens",
+                    d:
+                        "M348 62 " +
+                        "L512 62 " +
+                        "L502 150 " +
+                        "Q430 205 358 150 Z",
+
+                    fill: "rgba(255,255,255,0.04)",
+
+                    stroke: frameColor,
+
+                    "stroke-width": "11",
+
+                    "stroke-linejoin": "round"
+
+                }
+            );
+
+    }
+
+
+    /* ========================================================
+       WAYFARER
+       ======================================================== */
+
+    else if (selectedFrame === "Wayfarer") {
+
+        leftShape =
+            createSVGElement(
+                "path",
+                {
+                    class: "dynamic-lens",
+
+                    d:
+                        "M92 62 " +
+                        "L245 62 " +
+                        "L252 150 " +
+                        "Q170 188 95 145 Z",
+
+                    fill:
+                        "rgba(255,255,255,0.04)",
+
+                    stroke:
+                        frameColor,
+
+                    "stroke-width":
+                        "11",
+
+                    "stroke-linejoin":
+                        "round"
+
+                }
+            );
+
+
+        rightShape =
+            createSVGElement(
+                "path",
+                {
+                    class: "dynamic-lens",
+
+                    d:
+                        "M355 62 " +
+                        "L508 62 " +
+                        "L505 145 " +
+                        "Q430 188 348 150 Z",
+
+                    fill:
+                        "rgba(255,255,255,0.04)",
+
+                    stroke:
+                        frameColor,
+
+                    "stroke-width":
+                        "11",
+
+                    "stroke-linejoin":
+                        "round"
+
+                }
+            );
+
+    }
+
+
+    /* ========================================================
+       CAT EYE
+       ======================================================== */
+
+    else if (selectedFrame === "Cat-Eye") {
+
+        leftShape =
+            createSVGElement(
+                "path",
+                {
+                    class: "dynamic-lens",
+
+                    d:
+                        "M88 75 " +
+                        "Q105 48 170 52 " +
+                        "Q230 50 252 78 " +
+                        "L242 150 " +
+                        "Q170 185 98 150 Z",
+
+                    fill:
+                        "rgba(255,255,255,0.04)",
+
+                    stroke:
+                        frameColor,
+
+                    "stroke-width":
+                        "11",
+
+                    "stroke-linejoin":
+                        "round"
+
+                }
+            );
+
+
+        rightShape =
+            createSVGElement(
+                "path",
+                {
+                    class: "dynamic-lens",
+
+                    d:
+                        "M348 78 " +
+                        "Q370 50 430 52 " +
+                        "Q495 48 512 75 " +
+                        "L502 150 " +
+                        "Q430 185 358 150 Z",
+
+                    fill:
+                        "rgba(255,255,255,0.04)",
+
+                    stroke:
+                        frameColor,
+
+                    "stroke-width":
+                        "11",
+
+                    "stroke-linejoin":
+                        "round"
+
+                }
+            );
+
+    }
+
+
+    /*
+       Insert shapes before bridge.
+    */
+
+    graphic.insertBefore(
+        leftShape,
+        document.getElementById("bridge")
+    );
+
+
+    graphic.insertBefore(
+        rightShape,
+        document.getElementById("bridge")
+    );
+
+
+    updateFrameColor();
+
+    updateGlasses();
+
+}
+
+
+
+/* ============================================================
+   COLOR
+   ============================================================ */
+
+function setColor(color, button) {
+
+    frameColor = color;
+
+
+    document
+        .querySelectorAll(".color")
+        .forEach(item => {
+
+            item.classList.remove("active");
+
+        });
+
+
+    if (button) {
+
+        button.classList.add("active");
+
+    }
+
+
+    updateFrameColor();
+
+}
+
+
+
+function updateFrameColor() {
+
+    const graphic =
+        document.getElementById("frameGraphic");
+
+
+    if (!graphic) {
+
+        return;
+
+    }
+
+
+    graphic
+        .querySelectorAll(
+            ".dynamic-lens, #bridge, .temple"
+        )
+        .forEach(element => {
+
+            element.setAttribute(
+                "stroke",
+                frameColor
+            );
+
+        });
+
+}
+
+
+
+/* ============================================================
+   GLASSES POSITION + SIZE
+   ============================================================ */
+
+function updateGlasses() {
+
+    const glasses =
+        document.getElementById("glasses");
+
+
+    if (!glasses) {
+
+        return;
+
+    }
+
+
+    if (!photoCaptured) {
+
+        glasses.style.display = "none";
+
+        return;
+
+    }
+
+
+    glasses.style.display = "block";
+
+
+    const size =
+        Number(
+            document.getElementById(
+                "sizeSlider"
+            ).value
+        );
+
+
+    const rotation =
+        Number(
+            document.getElementById(
+                "rotationSlider"
+            ).value
+        );
+
+
+    document.getElementById(
+        "sizeValue"
+    ).textContent =
+        size + "%";
+
+
+    document.getElementById(
+        "rotationValue"
+    ).textContent =
+        rotation + "°";
+
+
+    const canvas =
+        document.getElementById(
+            "tryOnCanvas"
+        );
+
+
+    const canvasWidth =
+        canvas.clientWidth;
+
+
+    const canvasHeight =
+        canvas.clientHeight;
+
+
+    /*
+       MUCH SMALLER BASE SIZE.
+
+       Earlier:
+       canvasWidth * eyeDistance * 3.5
+
+       Now:
+       canvasWidth * eyeDistance * 1.85
+    */
+
+    let glassesWidth =
+        canvasWidth *
+        eyeDistance *
+        1.85;
+
+
+    /*
+       Keep reasonable limits.
+    */
+
+    glassesWidth =
+        Math.max(
+            180,
+            Math.min(
+                glassesWidth,
+                420
+            )
+        );
+
+
+    glassesWidth *=
+        size / 100;
+
+
+    const glassesHeight =
+        glassesWidth * 0.40;
+
+
+    /*
+       Automatic eye position.
+    */
+
+    let centerX =
+        eyeX * canvasWidth;
+
+
+    let centerY =
+        eyeY * canvasHeight;
+
+
+    if (!isFinite(centerX)) {
+
+        centerX =
+            canvasWidth / 2;
+
+    }
+
+
+    if (!isFinite(centerY)) {
+
+        centerY =
+            canvasHeight / 2;
+
+    }
+
+
+    centerX += manualX;
+
+    centerY += manualY;
+
+
+    glasses.style.width =
+        glassesWidth + "px";
+
+
+    glasses.style.height =
+        glassesHeight + "px";
+
+
+    glasses.style.left =
+        centerX + "px";
+
+
+    glasses.style.top =
+        centerY + "px";
+
+
+    const totalRotation =
+        Number(eyeAngle) +
+        rotation;
+
+
+    glasses.style.transform =
+        "translate(-50%, -50%) rotate("
+        + totalRotation +
+        "deg)";
+
+
+    updateFrameColor();
+
+}
+
+
+
+/* ============================================================
+   RESET
+   ============================================================ */
+
+function resetGlasses() {
+
+    manualX = 0;
+
+    manualY = 0;
+
+
+    document.getElementById(
+        "sizeSlider"
+    ).value = 75;
+
+
+    document.getElementById(
+        "rotationSlider"
+    ).value = 0;
+
+
+    frameColor =
+        "#171717";
+
+
+    document
+        .querySelectorAll(".color")
+        .forEach(item => {
+
+            item.classList.remove("active");
+
+        });
+
+
+    document
+        .querySelector(".color.black")
+        .classList.add("active");
+
+
+    updateFrameColor();
+
+
+    updateGlasses();
+
+}
+
+
+
+/* ============================================================
+   DRAGGING
+   ============================================================ */
+
+function getPointerPosition(event) {
+
+    const canvas =
+        document.getElementById(
+            "tryOnCanvas"
+        );
+
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+
+    let x;
+
+    let y;
+
+
+    if (
+        event.touches &&
+        event.touches.length
+    ) {
+
+        x =
+            event.touches[0].clientX;
+
+        y =
+            event.touches[0].clientY;
+
+    }
+
+    else {
+
+        x =
+            event.clientX;
+
+        y =
+            event.clientY;
+
+    }
+
+
+    return {
+
+        x:
+            x - rect.left,
+
+        y:
+            y - rect.top
+
+    };
+
+}
+
+
+
+function startDrag(event) {
+
+    if (!photoCaptured) {
+
+        return;
+
+    }
+
+
+    event.preventDefault();
+
+
+    dragging = true;
+
+
+    const point =
+        getPointerPosition(event);
+
+
+    dragStartX =
+        point.x;
+
+    dragStartY =
+        point.y;
+
+
+    originalX =
+        manualX;
+
+    originalY =
+        manualY;
+
+
+    const hint =
+        document.getElementById(
+            "dragHint"
+        );
+
+
+    if (hint) {
+
+        hint.style.opacity = "0";
+
+    }
+
+}
+
+
+
+function moveDrag(event) {
+
+    if (!dragging) {
+
+        return;
+
+    }
+
+
+    event.preventDefault();
+
+
+    const point =
+        getPointerPosition(event);
+
+
+    manualX =
+        originalX +
+        point.x -
+        dragStartX;
+
+
+    manualY =
+        originalY +
+        point.y -
+        dragStartY;
+
+
+    updateGlasses();
+
+}
+
+
+
+function stopDrag() {
+
+    dragging = false;
+
+}
+
+
+
+/* ============================================================
+   DRAG EVENTS
+   ============================================================ */
+
+const glasses =
+    document.getElementById(
+        "glasses"
+    );
+
+
+if (glasses) {
+
+    glasses.addEventListener(
+        "mousedown",
+        startDrag
+    );
+
+
+    document.addEventListener(
+        "mousemove",
+        moveDrag
+    );
+
+
+    document.addEventListener(
+        "mouseup",
+        stopDrag
+    );
+
+
+    glasses.addEventListener(
+        "touchstart",
+        startDrag,
+        {
+            passive: false
+        }
+    );
+
+
+    document.addEventListener(
+        "touchmove",
+        moveDrag,
+        {
+            passive: false
+        }
+    );
+
+
+    document.addEventListener(
+        "touchend",
+        stopDrag
+    );
+
+}
+
+
+
+/* ============================================================
+   INITIAL SETUP
+   ============================================================ */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        photoCaptured = false;
+
+
+        document.getElementById(
+            "glasses"
+        ).style.display = "none";
+
+
+        document.getElementById(
+            "capturedPhoto"
+        ).style.display = "none";
+
+
+        document.getElementById(
+            "tryOnMessage"
+        ).style.display = "flex";
+
+
+        /*
+           Default smaller size.
+        */
+
+        document.getElementById(
+            "sizeSlider"
+        ).value = 75;
+
+
+        document.getElementById(
+            "rotationSlider"
+        ).value = 0;
+
+
+        selectFrame("Rectangle");
+
+
+        updateFrameColor();
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>
